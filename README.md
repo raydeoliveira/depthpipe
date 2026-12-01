@@ -84,6 +84,8 @@ Run `depthpipe --help` for human CLI usage, `depthpipe --describe` for the JSON 
 
 ## License and support
 
-The [commercial license](LICENSE) covers free inspection and preview tools plus the Pro rendering and conversion features. [Buy DepthPipe Pro ($29)](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm) · [Four-tool bundle ($49)](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74)
+The [commercial license](COMMERCIAL_LICENSE.md) covers free inspection and preview tools plus the Pro rendering and conversion features. [Buy DepthPipe Pro ($29)](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm) · [Four-tool bundle ($49)](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74)
 
 [Report an issue](https://github.com/raydeoliveira/depthpipe/issues) · [Security policy](SECURITY.md) · [Software catalog](https://www.raymonddeoliveira.com/software#depthpipe)
+
+Documentation, packaging manifests, Dockerfiles, and skill files in this public distribution repository are licensed under the [MIT License](LICENSE). Compiled release binaries, private source code, and hosted Pro/API services remain proprietary under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
