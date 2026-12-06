@@ -2,24 +2,25 @@
 name: depthpipe
 description: >-
   Live 2D-to-3D stereo depth pipeline, Apple Silicon Metal DIBR synthesizer,
-  bidirectional MV-HEVC Spatial Video converter CLI and MCP server, with a
-  SteamOS Vulkan Z-buffer layer distributed as source. Use when probing Metal/MV-HEVC/ScreenCaptureKit
-  capabilities, inspecting ISO BMFF Spatial Video boxes, looking up Game Depth
-  Profiles, rendering 2D/RGB-D/pair frames to Full-SBS or lenticular PNGs,
-  converting between MV-HEVC and Full-SBS/Half-SBS/TAB/anaglyph video, capturing live
-  or simulated frames, or composing UNIX spatial pipes via --from-json -.
+  and bidirectional MV-HEVC stereo video converter CLI and MCP server. Use when
+  probing Metal/MV-HEVC/ScreenCaptureKit capabilities, inspecting ISO BMFF
+  hvcC/lhvC/vexu boxes, looking up Game Depth Profiles, rendering
+  2D/RGB-D/pair frames to Full-SBS or lenticular PNGs, converting between MV-HEVC and
+  Full-SBS/Half-SBS/TAB/anaglyph video, capturing live or simulated frames, or
+  composing UNIX spatial pipes via --from-json -.
 ---
 
 # Skill: DepthPipe (`depthpipe`)
 
 ## Install & Discovery
 
-The v0.1.0 CLI and MCP bundle run on Apple Silicon with macOS 14 or later. The release archive also contains the Vulkan layer source for Linux and SteamOS.
+The v0.2.0 CLI and MCP bundle run on Apple Silicon with macOS 14 or later. The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
 
 ```bash
 brew install raydeoliveira/tap/depthpipe
-depthpipe --describe
+depthpipe --describe --json
 ```
+`--describe` lists every command with its `side_effect` (`read-only`, `reversible-write`, or `privileged` for `capture` and `mcp`), the output layouts that need Pro (`pro_out_layouts`), and its accepted `flags`.
 
 ## Safe Probe, Inspect & Profile Workflow
 1. Probe Apple Silicon Metal GPU, VideoToolbox MV-HEVC, ScreenCaptureKit TCC, and CoreML:
@@ -38,18 +39,19 @@ depthpipe --describe
    ```
 
 ## Render, Convert & Capture Pipelines
-- Preview with `--dry-run` before writing files:
+- Preview with `--dry-run` before writing files. A dry run applies the same checks as the real run (dimensions, the 16,384 px Metal bound, extensions, frame limits):
   ```bash
   depthpipe render --input frame.png --output frame_sbs.png --out-layout full-sbs --dry-run --json
   ```
-- Convert bidirectional MV-HEVC <-> Full-SBS `.mov` (guards `--input == --output` and odd dimensions):
+- Convert bidirectional MV-HEVC <-> Full-SBS (`.mov` is written as QuickTime, `.mp4` as MPEG-4; MV-HEVC output needs `.mov`):
   ```bash
   depthpipe convert --input spatial.mov --in-layout mv-hevc --out-layout full-sbs --output sbs.mov --json
   ```
-- Capture deterministic simulation fixtures (hardware-free QA) or live ScreenCaptureKit (requires Screen Recording TCC):
+- Capture deterministic simulation fixtures (hardware-free QA) or live ScreenCaptureKit (requires Screen Recording TCC). Frames stream into the encoder (measured peak RSS: 36.6 MiB for 30 sim frames, 39.3 MiB for 1000); `--frames` accepts 1 to 36,000. A `.png` output takes exactly one frame:
   ```bash
-  depthpipe capture --sim --fixture gradient-shapes --max-frames 3 --out-layout mv-hevc --output sim_mv.mov --json
+  depthpipe capture --sim --fixture gradient-shapes --frames 3 --out-layout mv-hevc --output sim_mv.mov --json
   ```
+- MV-HEVC output carries fixed stereo metadata only (`stri`, `hero` = left, `blin` = 63500, `hfov` = 65000; no `proj`/`prji` or `cmfc`/`dadj`). Recognition as Spatial Video by visionOS has not been tested.
 
 ## UNIX Composability (`--from-json -`)
 Pipe upstream `edidsmith` `solved_mode` (`fits: true`) or `xrctl` `target_surface` into `depthpipe`, then forward `media_artifact` into `glassweave`:
@@ -61,7 +63,7 @@ edidsmith edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane --jso
 Upstream `{"ok":false,...}` or `solved_mode.fits == false` fails closed with exit `2`. Explicit CLI flags override piped JSON fields. In non-TTY pipelines, overwriting an existing `--output` file requires `--yes`.
 
 ## Native MCP Mode
-Run `depthpipe mcp` over stdio (JSON-RPC 2.0, `protocolVersion: "2024-11-05"`) to invoke `probe_pipeline`, `lookup_depth_profile`, `inspect_media`, `render_stereo` (`dry_run: true` default), `convert_media` (`dry_run: true` default), and `capture_frames` (`dry_run: true` default).
+Run `depthpipe mcp` over stdio (JSON-RPC 2.0, `protocolVersion: "2024-11-05"`) to invoke `probe_pipeline`, `lookup_depth_profile`, `inspect_media`, `render_stereo`, `convert_media`, and `capture_frames`. The three write tools default to `dry_run: true` and refuse to replace an existing output unless `overwrite: true`. `DEPTHPIPE_ADAPTER=sim` makes `capture_frames` use the sim adapter, as it does for the CLI. Batch arrays get one array reply; notifications and client responses get none.
 
 ## Exit Codes
-- `0` ok | `1` runtime failure | `2` invalid usage / validation / bandwidth / upstream error | `3` Metal GPU or source unavailable | `4` Screen Recording TCC permission denied | `5` Pro license required (`depthpipe license activate --key <KEY>`) | `130` `SIGINT`/`SIGTERM`
+- `0` ok | `1` runtime or storage failure | `2` invalid usage / validation / refused overwrite / bandwidth / upstream error | `3` Metal GPU or source unavailable | `4` Screen Recording TCC denied or output directory not writable | `5` Pro license required (`depthpipe license activate --key <KEY>`) | `130` `SIGINT`/`SIGTERM`/`SIGHUP`, temporary outputs removed

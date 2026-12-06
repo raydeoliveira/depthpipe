@@ -1,13 +1,14 @@
 # DepthPipe (`depthpipe`)
 
-> Live 2D-to-3D stereo depth pipeline, Metal DIBR synthesizer, bidirectional MV-HEVC Spatial Video converter, and SteamOS Vulkan Z-buffer implicit layer CLI and MCP server.
+> Live 2D-to-3D stereo depth pipeline, Metal DIBR synthesizer, and bidirectional MV-HEVC stereo video converter CLI and MCP server for Apple Silicon macOS (0.2.0).
 
 ## Capabilities
 - **Hardware & Container Inspection (`probe`, `inspect`, `profile`)**: Probes Apple Silicon Metal GPU, VideoToolbox MV-HEVC encode/decode, ScreenCaptureKit TCC, and CoreML availability; parses ISO BMFF (`hvcC`, `lhvC`, `vexu`) stereo boxes; looks up deterministic Game Depth Profiles (`near_plane`, `far_plane`, `disparity_px`, `reversed_z`).
-- **Metal DIBR & Bidirectional MV-HEVC (`render`, `convert`)**: Runtime-compiled Metal compute kernels for `rgbd_dibr_synthesize`, `split_packed_stereo`, `shift_stereo_convergence`, and `weave_stereo_pair` across 9 stereo output formats (`mv-hevc`, `full-sbs`, `half-sbs`, `tab`, `row-interlaced`, `col-interlaced`, `checkerboard`, `lenticular`, `dubois-anaglyph`), plus audio-preserving VideoToolbox MV-HEVC transcodes.
-- **ScreenCaptureKit & Sim Fixtures (`capture`)**: Explicit `CGPreflightScreenCaptureAccess()` gating (exit `4` on denial) and 5 deterministic `--sim --fixture` generators (`gradient-shapes`, `checker-fg`, `portrait-card`, `desktop-sim`, `desktop-pillar`).
-- **SteamOS Vulkan Layer (`vulkan-layer/`)**: Clean-room C++20 Vulkan implicit layer (`VkLayer_depthpipe_zbuf.json`) and GLSL 450 compute DIBR shader (`shaders/dibr_zbuf.comp`).
-- **AI-Agent Native (`--describe`, `--json`, `--from-json -`, `mcp`)**: Deterministic exit codes (`0,1,2,3,4,5,130`) and stdio JSON-RPC 2.0 `depthpipe mcp`.
+- **Metal DIBR & Bidirectional MV-HEVC (`render`, `convert`)**: Runtime-compiled Metal compute kernels for `rgbd_dibr_synthesize`, `split_packed_stereo`, `shift_stereo_convergence`, and `weave_stereo_pair` across 9 stereo output formats (`mv-hevc`, `full-sbs`, `half-sbs`, `tab`, `row-interlaced`, `col-interlaced`, `checkerboard`, `lenticular`, `dubois-anaglyph`), plus audio-preserving VideoToolbox MV-HEVC transcodes. Still images are `.png`; video is `.mov` (QuickTime) or `.mp4` (MPEG-4); MV-HEVC needs `.mov`.
+- **ScreenCaptureKit & Sim Fixtures (`capture`)**: `CGPreflightScreenCaptureAccess()` gating (exit `4` on denial), 5 deterministic `--sim --fixture` generators (`gradient-shapes`, `checker-fg`, `portrait-card`, `desktop-sim`, `desktop-pillar`), frames streamed to the encoder, `--frames` 1 to 36,000 and `--duration-ms` 1 to 600,000.
+- **MV-HEVC metadata**: fixed `vexu` (`stri`, `hero` = left, `blin` = 63500) and `hfov` = 65000 only; visionOS recognition not tested.
+- **Vulkan layer (`vulkan-layer/`)**: experimental C++20 scaffold that counts presents and renders nothing yet.
+- **AI-Agent Native (`--describe`, `--json`, `--from-json -`, `mcp`)**: Deterministic exit codes (`0,1,2,3,4,5,130`), per-command `side_effect`, `pro_out_layouts` and `flags` in `--describe`, and stdio JSON-RPC 2.0 `depthpipe mcp` with batch support and `overwrite: false` defaults.
 
 ## Install
 - Homebrew: `brew install raydeoliveira/tap/depthpipe`
@@ -15,4 +16,5 @@
 - MCP Manifest: `server.json` (`io.github.raydeoliveira/depthpipe`)
 
 ## Pricing
-- Free Core: `probe`, `inspect`, `profile`, `--dry-run`, `render --out-layout dubois-anaglyph`, and read-only MCP tools.
+- Free Core: `probe`, `inspect`, `profile`, `--dry-run`, `--out-layout dubois-anaglyph` for `render`/`convert`/`capture`, and read-only MCP tools.
+- Pro License via Polar.sh (`DP3D`, or `OSS_EDITION=1` OSS build): `full-sbs`, `half-sbs`, `tab`, `lenticular`, interlaced, checkerboard, and `mv-hevc` outputs for `render`, `convert`, and `capture`.
