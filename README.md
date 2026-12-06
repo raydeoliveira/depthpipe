@@ -1,8 +1,8 @@
 # DepthPipe
 
-Render stereo images from a 2D image and a supplied depth map, or convert Apple MV-HEVC spatial video and side-by-side video. DepthPipe runs locally on Apple Silicon Macs with macOS 14 or later as a command-line tool and MCP server.
+> **Product Hub:** [raymonddeoliveira.com/software#depthpipe](https://www.raymonddeoliveira.com/software#depthpipe) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/depthpipe/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/depthpipe) · **Official MCP Registry:** [io.github.raydeoliveira/depthpipe](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fdepthpipe/versions/latest) · **Free Core:** `brew install raydeoliveira/tap/depthpipe` · **Skill:** `npx skills add raydeoliveira/depthpipe`
 
-[Downloads and SHA-256 checksums](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.1.0) · [macOS MCP bundle](https://github.com/raydeoliveira/depthpipe/releases/download/v0.1.0/depthpipe-0.1.0-macos-arm64.mcpb) · [DepthPipe Pro](#license-and-support)
+2D-to-3D stereo depth pipeline for Apple Silicon Macs: runtime-compiled Metal DIBR synthesis, bidirectional MV-HEVC stereo video conversion, and sim or ScreenCaptureKit capture, as one CLI and stdio MCP server (~940 KB stripped macOS `arm64` binary, zero external Swift dependencies). The repository also carries an experimental SteamOS Vulkan layer scaffold that does not render anything yet.
 
 ## Preview a depth map to stereo render
 
@@ -38,54 +38,104 @@ The 320 × 240 synthetic clip reports `"is_mv_hevc":true`, `"has_left_eye":true`
 |---|---|---|
 | Hardware & media probing (`probe`, `inspect`) | Supported | Reports Metal GPU, VideoToolbox MV-HEVC encode/decode, ScreenCaptureKit TCC, and CoreML status; parses ISO BMFF `hvcC`, `lhvC`, and `vexu` boxes |
 | Game Depth Profile catalog (`profile`, `profiles`) | Supported | 13 deterministic profiles (`near_plane`, `far_plane`, `disparity_px`, `convergence_px`, `depth_invert`, `reversed_z`) keyed by Steam AppID or bundle ID |
-| Stereo image rendering (`render`) | Free planning. Full side-by-side export requires Pro. | Use a supplied grayscale depth map or provide a Core ML model for inference. Outputs include full/half side-by-side, top/bottom, interlaced, checkerboard, lenticular and Dubois anaglyph PNG. |
-| MV-HEVC spatial video converter (`convert`) | Pro | Convert between MV-HEVC `.mov` and packed stereo video such as full side-by-side. |
-| Screen capture (`capture`) | Pro for live capture | Live capture requires Screen Recording permission. Use `--sim --fixture gradient-shapes --dry-run` to preview in simulation. |
-| Linux and SteamOS Vulkan layer | Source scaffold | The layer records depth-buffer bookkeeping and forwards frames unchanged. The supported renderer and converter run on Apple Silicon. |
-| Depth model and runtime | A supplied map works offline | The macOS binary is 877,424 bytes. Inference from a photo requires your own Core ML model via `--model <path.mlpackage>`. The built-in synthetic depth is for pipeline testing. |
+| Metal DIBR & stereo weaving (`render`) | Supported | Runtime-compiled MSL compute kernels (`rgbd_dibr_synthesize`, `split_packed_stereo`, `shift_stereo_convergence`, `weave_stereo_pair`) across 8 PNG output layouts (`full-sbs`, `half-sbs`, `tab`, `row-interlaced`, `col-interlaced`, `checkerboard`, `lenticular`, `dubois-anaglyph`). Outputs must end in `.png`. Half-SBS and TAB inputs are split without sampling across the seam between the eyes |
+| Bidirectional MV-HEVC video (`convert`) | Supported | Audio-preserving VideoToolbox MV-HEVC `.mov` <-> Full-SBS/Half-SBS/TAB/interlaced/anaglyph video. `.mov` is written as QuickTime and `.mp4` as MPEG-4; MV-HEVC output needs `.mov` |
+| Live capture & sim fixtures (`capture`) | Supported (live path not covered by automated tests) | `ScreenCaptureKit` 32BGRA capture (exit `4` when Screen Recording is denied) or `--sim --fixture` (`gradient-shapes`, `checker-fg`, `portrait-card`, `desktop-sim`, `desktop-pillar`). Frames go to the video encoder as they arrive: peak RSS of the release binary is `36.6` / `37.6` / `39.3` MiB for 30 / 300 / 1000 sim frames to `.mov` (0.1.0: `44.0` / `127.1` / `341.6` MiB). A `.png` output takes exactly one frame. One capture is limited to 36,000 frames and 600,000 ms |
+| MV-HEVC stereo metadata | Fixed values only | MV-HEVC output carries `vexu` > `eyes` (`stri` = left and right views, `hero` = left) and `vexu` > `cams` > `blin` = `63500` (micrometres), plus `hfov` = `65000` (thousandths of a degree) beside `vexu`. These are constants, not measured from the source. depthpipe writes no `proj`/`prji` (projection) and no `cmfc`/`dadj` (disparity adjustment) boxes. Whether visionOS or Photos treat the output as Spatial Video has not been tested |
+| SteamOS Vulkan layer (`vulkan-layer/`) | Experimental scaffold; renders nothing | Tracks depth images, views and framebuffers, adds `VK_IMAGE_USAGE_SAMPLED_BIT` to depth images, and counts presents (`eligible_present_count`, `bypassed_present_count`). It creates no shader module, pipeline or dispatch, and forwards every present unchanged. `shaders/dibr_zbuf.comp` and the CPU reference `src/dibr_cpu_ref.cpp` exist but the layer never uses them; the Makefile does not compile the shader. Tested on macOS with `clang++ -std=c++20` ASan+UBSan unit tests against minimal Khronos ABI types, never loaded into a real Vulkan loader |
+| Neural weights & FFmpeg | Not bundled | Omit `--model` for built-in Metal synthetic depth, or supply `--model <path.mlpackage>` for CoreML inference; zero bundled FFmpeg binaries |
 
-## Install and uninstall
+## Install and Uninstall
 
-Use the Homebrew command above, or extract the macOS archive after checking its checksum from the [release page](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.1.0). Run `depthpipe --version` to verify the install.
+The Homebrew package runs on Apple Silicon with macOS Sonoma (14) or later. List the built-in stereo depth profiles without recording the screen.
 
-For Linux or SteamOS development, the macOS archive also ships the experimental layer source. Extract the archive, then run `make -C depthpipe-0.1.0-macos-arm64/vulkan-layer all test` to build and test the scaffold. It collects depth-buffer information and leaves displayed frames unchanged.
+```sh
+brew install raydeoliveira/tap/depthpipe
+depthpipe profiles --json
+```
 
-Use `brew uninstall raydeoliveira/tap/depthpipe` to remove the Homebrew package. If you extracted the archive without installing it, remove the extracted directory.
+The release page provides the macOS archive, MCP bundle and SHA-256 checksums. [Version 0.2.0 downloads](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.0)
 
-## Use DepthPipe with an agent
+For Linux or SteamOS Vulkan development, the release archive includes the layer scaffold source. Extract the archive and run this command from the directory containing the extracted folder.
 
-With the CLI installed, add the [agent instructions](SKILL.md) to your project for depth-map previews and spatial video inspection.
+```sh
+make -C depthpipe-0.2.0-macos-arm64/vulkan-layer all test
+```
+
+Vulkan layer environment variables include `DEPTHPIPE_VK_ENABLE=1`, `DEPTHPIPE_VK_DISABLE=1`, `DEPTHPIPE_BYPASS=1`, `DEPTHPIPE_NEAR_PLANE`, `DEPTHPIPE_FAR_PLANE`, `DEPTHPIPE_DISPARITY_PX`, `DEPTHPIPE_CONVERGENCE_PX`, `DEPTHPIPE_REVERSED_Z`, `DEPTHPIPE_DEPTH_INVERT`. Today they only change the layer's bookkeeping (bypass state and recorded parameters), never an image.
+
+### Uninstall
+
+```bash
+brew uninstall depthpipe
+rm -rf ~/.config/depthpipe
+```
+
+## Quick Start (Human + `--json` Agent Usage)
+
+With DepthPipe installed, add the [agent instructions](SKILL.md) to your project for depth profiles and spatial video conversion.
 
 ```sh
 npx skills add raydeoliveira/depthpipe
 ```
 
-Use the [macOS MCP bundle](https://github.com/raydeoliveira/depthpipe/releases/download/v0.1.0/depthpipe-0.1.0-macos-arm64.mcpb) for an MCPB-compatible client. For a client configured for stdio, use `depthpipe mcp`. Run `depthpipe --describe` for command metadata and `depthpipe profiles --json` for the built-in game-depth profiles. [Glama listing](https://glama.ai/mcp/servers/raydeoliveira/depthpipe)
+```bash
+$ depthpipe --version
+depthpipe 0.2.0 (commercial, arm64)
+
+$ depthpipe probe --json
+{"data":{"capture_backend":"ScreenCaptureKit","coreml_available":true,"gpu_available":true,"gpu_backend":"Metal","gpu_name":"Apple M4 Max","metal_available":true,"mv_hevc_decode_supported":true,"mv_hevc_encode_supported":true,"screen_capture_permitted":true},"error":null,"ok":true,"schema_version":1}
+
+$ depthpipe profile --app 1091500 --json
+{"data":{"aliases":["com.cdprojektred.cyberpunk2077","cyberpunk2077"],"app_id":"1091500","convergence_px":0,"depth_invert":false,"disparity_px":26,"far_plane":1000,"id":"cyberpunk-2077","matched":true,"near_plane":0.1,"notes":"REDengine 4 reversed-Z float32 depth buffer; moderate convergence for indoor HUD.","reversed_z":true,"title":"Cyberpunk 2077"},"error":null,"ok":true,"schema_version":1}
+
+$ depthpipe capture --sim --fixture gradient-shapes --frames 2 --out-layout full-sbs --output /tmp/dp_cap.mov --dry-run --json
+{"data":{"convergence_px":0,"depth_source":"metal-synthetic","disparity_px":20,"elapsed_ms":0,"fixture_name":"gradient-shapes","fps":30,"frames_captured":0,"frames_processed":0,"gpu_name":"Apple M4 Max","media_artifact":{"eye_height":240,"eye_width":320,"frames_processed":0,"out_layout":"full-sbs","output_height":240,"output_path":"/tmp/dp_cap.mov","output_width":640},"out_layout":"full-sbs","source":{"bundle_id":"com.depthpipe.sim","height":240,"kind":"sim","source_id":1,"title":"Simulated Spatial Desktop (320x240)","width":320},"target_surface":{"eye_height":240,"eye_width":320,"out_layout":"full-sbs","refresh_hz":30,"swap_eyes":false,"total_height":240,"total_width":640},"used_sim":true},"error":null,"ok":true,"schema_version":1}
+
+# A .png holds one frame, so the same capture to .png is refused before anything runs (exit 2)
+$ depthpipe capture --sim --fixture gradient-shapes --frames 2 --out-layout full-sbs --output /tmp/dp_cap.png --dry-run --json
+{"data":null,"error":{"code":"INVALID_USAGE","hint":"Pass --frames 1 for a still image.","message":"A .png output holds one frame, but this capture asks for 2; write multi-frame captures to a .mov or .mp4 path."},"ok":false,"schema_version":1}
+
+# UNIX composability: chain edidsmith/xrctl -> depthpipe -> glassweave via --from-json -
+$ edidsmith edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane --json \
+  | depthpipe render --input frame.png --output frame_sbs.png --out-layout full-sbs --from-json - --json \
+  | glassweave weave --output woven.png --from-json - --json
+```
+
+`--frames` (alias `--max-frames`) and `--duration-ms` both limit a capture: the smaller limit wins, and `--duration-ms` alone captures fps x duration / 1000 frames. Live capture waits at most frames / fps + 5 s for its frames (a code path the automated tests do not cover).
 
 ## Safety and Rollback
 
-- **Screen Recording TCC gating**: `capture` without `--sim` or `--fixture` calls `CGPreflightScreenCaptureAccess()` first and exits `4` with `System Settings > Privacy & Security > Screen Recording` instructions when denied.
-- **Overwrite and dimension guards**: `render`, `convert`, and `capture` refuse overlapping input/output or colliding `--output`/`--depth-out` paths (including resolved symlinks and case-variants) with exit `2`; HEVC 4:2:0 video outputs reject odd or `< 2x2` dimensions with exit `2`.
-- **Non-TTY `--yes` guard**: In non-interactive pipelines, overwriting an existing `--output` or `--depth-out` file fails closed (`exit 2`) unless `--yes` is passed; writing to a new output file in a pipe works without `--yes`.
-- **Atomic writes & `--from-json -` fail-closed**: Media files finalize through temporary staging files, and upstream `ok: false` or `solved_mode.fits == false` (`BANDWIDTH_EXCEEDED`) aborts immediately with exit `2`.
-- **Signals**: Installs `sigaction` (`sa_flags = 0`) for `SIGINT` and `SIGTERM`, exiting `130`.
+- **Screen Recording TCC gating**: live `capture` calls `CGPreflightScreenCaptureAccess()` after its usage checks and exits `4` with `System Settings > Privacy & Security > Screen Recording` instructions when denied. `--sim`, `--fixture`, or `DEPTHPIPE_ADAPTER=sim` select the sim adapter, for the CLI and for `depthpipe mcp` alike.
+- **No silent overwrite**: `render`, `convert`, `capture` and the MCP tools `render_stereo`, `convert_media`, `capture_frames` refuse to replace an existing output with exit `2` / `INVALID_USAGE`. The CLI allows it from an interactive terminal or with `--yes`; MCP calls need `"overwrite": true`. The same check in the core service serves both.
+- **Path guards**: overlapping input/output or colliding `--output`/`--depth-out` paths (including resolved symlinks and case variants) exit `2`; HEVC video outputs reject odd or `< 2x2` dimensions with exit `2`.
+- **The extension names the bytes written**: still images are PNG, so `--output` and `--depth-out` for `render` and single-frame `capture` must end in `.png`; video must end in `.mov` (QuickTime) or `.mp4` (MPEG-4), and MV-HEVC must end in `.mov`. Anything else exits `2` before work starts.
+- **All-or-nothing writes**: PNGs are encoded in memory, written to a hidden `.depthpipe-<UUID>.png` beside the output and renamed into place. A short write (for example under `ulimit -f`) exits `1` with `STORAGE_FAILURE` and leaves neither a truncated PNG nor a temporary file. Video is written to a hidden `.depthpipe-<UUID>.mov` or `.mp4` and renamed when finalized.
+- **Unwritable output directory**: exits `4` with `PERMISSION_DENIED` before any frame is processed.
+- **Predictive `--dry-run`**: runs the same dimension, even-size, extension, frame-limit and 16,384 px Metal texture checks as the real run, so a dry run fails wherever the real run would.
+- **Signals**: `SIGINT`, `SIGTERM` and `SIGHUP` remove every registered temporary output, print one `INTERRUPTED` error (a JSON envelope on stdout under `--json`, a stderr line otherwise, and always stderr for `mcp`), and exit `130`. An output that was already renamed into place is kept.
+- **`--from-json -` fails closed**: upstream `ok: false` or `solved_mode.fits == false` (`BANDWIDTH_EXCEEDED`) aborts immediately with exit `2`.
 
 ## Exit Codes and CLI Reference
 
 - `0`: Success
-- `1`: Runtime, GPU, capture, or media failure
-- `2`: Invalid usage, NaN/Inf/odd dimensions, non-TTY overwrite without `--yes`, `BANDWIDTH_EXCEEDED`, or upstream `--from-json` `ok: false`
+- `1`: Runtime, GPU, capture, media or storage failure, including a short write
+- `2`: Invalid usage: NaN/Inf or odd dimensions, outputs beyond 16,384 px, an extension that does not match the container, a multi-frame capture to `.png`, more than 36,000 frames or 600,000 ms, `--target window` without `--window-id`, `--lens-pitch` below 1 subpixel, odd-width Half-SBS input, a refused overwrite, `BANDWIDTH_EXCEEDED`, or upstream `--from-json` `ok: false`
 - `3`: Metal GPU or capture source unavailable
-- `4`: Screen Recording TCC permission denied
-- `5`: Pro license required
-- `130`: `SIGINT` or `SIGTERM` received
+- `4`: Screen Recording TCC permission denied, or the output directory is not writable
+- `5`: Pro license required or invalid (`depthpipe license activate --key <KEY>`; never emitted under `-DOSS_EDITION`)
+- `130`: Interrupted by `SIGINT`, `SIGTERM` or `SIGHUP`; temporary outputs were removed
 
-Run `depthpipe --help` for human CLI usage, `depthpipe --describe` for the JSON capability manifest, or `depthpipe mcp` for stdio JSON-RPC 2.0 (`2024-11-05`) MCP tools (`probe_pipeline`, `lookup_depth_profile`, `inspect_media`, `render_stereo`, `convert_media`, `capture_frames`).
+Run `depthpipe --help` for human usage (`--help --json` wraps it in a JSON envelope). `depthpipe --describe` (with or without `--json`) prints the capability manifest: each command's `side_effect` (`read-only`, `reversible-write`, or `privileged` for `capture` and `mcp`, which can record the screen), `pro_out_layouts`, and accepted `flags`. `depthpipe mcp` serves stdio JSON-RPC 2.0 (`2024-11-05`) tools `probe_pipeline`, `lookup_depth_profile`, `inspect_media`, `render_stereo`, `convert_media` and `capture_frames`; it answers batch arrays with one array, and sends nothing for notifications or client responses. Write tools default to `dry_run: true` and `overwrite: false`; `capture_frames` accepts `max_frames` from 1 to 36,000.
 
-## License and support
+`--lens-phase` is reduced modulo 1 before it reaches the GPU, so `16777217.5` and `0.5` weave identically.
 
-The [commercial license](COMMERCIAL_LICENSE.md) covers free inspection and preview tools plus the Pro rendering and conversion features. [Buy DepthPipe Pro ($29)](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm) · [Four-tool bundle ($49)](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74)
+## Pro Licensing
 
-[Report an issue](https://github.com/raydeoliveira/depthpipe/issues) · [Security policy](SECURITY.md) · [Software catalog](https://www.raymonddeoliveira.com/software#depthpipe)
+`depthpipe license activate --key <KEY>` activates one device seat at Polar.sh. With `DEPTHPIPE_LICENSE_KEY` set, the first license check activates a seat the same way, so the device limit applies to both. The answer is stored in `~/.config/depthpipe/license.json` (mode `0600`), signed with a key derived from this Mac's hardware UUID: edited caches, caches copied from another Mac, and caches dated more than 5 minutes in the future are refused. This is tamper evidence, not protection against reverse engineering. depthpipe contacts Polar.sh only for `license` commands and Pro writes (free layouts and `--dry-run` never check), and a check re-validates online only when the last successful validation is more than a day old (4 s timeout, retried at most hourly after no answer). A definitive non-granted answer or an expired licence drops to Free at once; without an answer Pro continues until 14 days after the last successful validation. `license deactivate` releases the seat (Polar answers `204` with an empty body).
 
-Documentation, packaging manifests, Dockerfiles, and skill files in this public distribution repository are licensed under the [MIT License](LICENSE). Compiled release binaries, private source code, and hosted Pro/API services remain proprietary under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
+## License and Support
+
+- License: [LICENSE](LICENSE) (Commercial Free Core + Polar.sh Pro `DP3D`, or MIT-ready open-source build with `-DOSS_EDITION`)
+- Security policy: [SECURITY.md](SECURITY.md)
+- Agent skill & MCP manifest: [SKILL.md](SKILL.md), [server.json](server.json)
