@@ -136,6 +136,6 @@ Run `depthpipe --help` for human usage (`--help --json` wraps it in a JSON envel
 
 ## License and Support
 
-- License: [LICENSE](LICENSE) (Commercial Free Core + Polar.sh Pro `DP3D`, or MIT-ready open-source build with `-DOSS_EDITION`)
+- License: Commercial Free Core + Polar.sh Pro `DP3D`, or MIT-ready open-source build with `-DOSS_EDITION`. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests and skill files.
 - Security policy: [SECURITY.md](SECURITY.md)
 - Agent skill & MCP manifest: [SKILL.md](SKILL.md), [server.json](server.json)
