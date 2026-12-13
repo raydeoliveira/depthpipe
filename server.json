@@ -3,7 +3,7 @@
   "name": "io.github.raydeoliveira/depthpipe",
   "title": "DepthPipe",
   "description": "Live 2D-to-3D stereo depth pipeline, Metal DIBR weaver, and MV-HEVC stereo video tool.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://github.com/raydeoliveira/depthpipe",
   "repository": {
     "url": "https://github.com/raydeoliveira/depthpipe",
@@ -12,9 +12,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/raydeoliveira/depthpipe/releases/download/v0.2.0/depthpipe-0.2.0-macos-arm64.mcpb",
-      "version": "0.2.0",
-      "fileSha256": "9b445c3c41fb0fa19d8710ced1fc18016264d53c06cdf3dffed16a3b49afacde",
+      "identifier": "https://github.com/raydeoliveira/depthpipe/releases/download/v0.2.1/depthpipe-0.2.1-macos-arm64.mcpb",
+      "version": "0.2.1",
+      "fileSha256": "5b7d60a74c974a83dbee9f4f7bf2d24e71c8b5e06b71622a864d176e65be0101",
       "transport": {
         "type": "stdio"
       },

@@ -2,6 +2,14 @@
 
 All notable changes to DepthPipe are documented in this file.
 
+## [0.2.1] - 2026-12-13
+
+### Cross-platform Linux support & MCP discovery
+- Added Linux `x86_64` static-stdlib release binary, Dockerfile, and Homebrew formula support alongside macOS `arm64`: `probe`, `profile`/`profiles`, `inspect` (pure-Swift ISO BMFF / MV-HEVC box inspection), `license`, and `mcp` stdio JSON-RPC work natively on Linux, while Metal DIBR rendering (`render`), VideoToolbox transcoding (`convert`), and live ScreenCaptureKit capture fail closed with exit `3` (`HARDWARE_UNAVAILABLE`) on non-macOS hosts.
+- Added pure-Swift FIPS 180-4 SHA-256 and FIPS 198-1 HMAC-SHA256 license cache signing (`DepthPipeSHA256`) and a minimal C POSIX shim (`CDepthPipePOSIX`) replacing CryptoKit/Darwin-only symbols.
+- Enriched all 6 tools in `MCPToolSchemas` with MCP tool `annotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), `additionalProperties: false`, parameter descriptions, examples, and documented output keys.
+- Stripped, ad-hoc signed macOS `arm64` commercial binary: `959,728` bytes; Linux `x86_64` static-stdlib tarball: `22,882,325` bytes (`59,559,672` bytes extracted).
+
 ## [0.2.0] - 2026-12-06
 
 ### Pro licensing (commercial edition)

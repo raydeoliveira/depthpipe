@@ -14,7 +14,7 @@ description: >-
 
 ## Install & Discovery
 
-The v0.2.0 CLI and MCP bundle run on Apple Silicon with macOS 14 or later. The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
+The v0.2.1 CLI runs natively on Apple Silicon macOS (14+) and Linux `x86_64` (`probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC; Metal DIBR rendering, VideoToolbox MV-HEVC encoding, and live ScreenCaptureKit capture require Apple Silicon macOS). The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
 
 ```bash
 brew install raydeoliveira/tap/depthpipe

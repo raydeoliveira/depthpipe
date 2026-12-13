@@ -2,7 +2,7 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#depthpipe](https://www.raymonddeoliveira.com/software#depthpipe) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/depthpipe/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/depthpipe) · **Official MCP Registry:** [io.github.raydeoliveira/depthpipe](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fdepthpipe/versions/latest) · **Free Core:** `brew install raydeoliveira/tap/depthpipe` · **Skill:** `npx skills add raydeoliveira/depthpipe`
 
-2D-to-3D stereo depth pipeline for Apple Silicon Macs: runtime-compiled Metal DIBR synthesis, bidirectional MV-HEVC stereo video conversion, and sim or ScreenCaptureKit capture, as one CLI and stdio MCP server (~940 KB stripped macOS `arm64` binary, zero external Swift dependencies). The repository also carries an experimental SteamOS Vulkan layer scaffold that does not render anything yet.
+2D-to-3D stereo depth pipeline for Apple Silicon macOS (14+) and Linux `x86_64` (`probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC natively cross-OS; Metal DIBR rendering, VideoToolbox MV-HEVC conversion, and ScreenCaptureKit capture on macOS Apple Silicon), as one CLI and stdio MCP server (`959,728` bytes / ~`937 KB` stripped macOS `arm64` binary; Linux `x86_64` static-stdlib binary `59,559,672` bytes / `22.9 MB` `.tar.gz`, zero external Swift dependencies). The repository also carries an experimental SteamOS Vulkan layer scaffold that does not render anything yet.
 
 ## Preview a depth map to stereo render
 
@@ -54,12 +54,12 @@ brew install raydeoliveira/tap/depthpipe
 depthpipe profiles --json
 ```
 
-The release page provides the macOS archive, MCP bundle and SHA-256 checksums. [Version 0.2.0 downloads](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.0)
+The release page provides the macOS arm64 archive, Linux `x86_64` archive, MCP bundle and SHA-256 checksums. [Version 0.2.1 downloads](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.1)
 
-For Linux or SteamOS Vulkan development, the release archive includes the layer scaffold source. Extract the archive and run this command from the directory containing the extracted folder.
+For Linux or SteamOS Vulkan development, the release archives include the layer scaffold source. Extract the archive and run this command from the directory containing the extracted folder.
 
 ```sh
-make -C depthpipe-0.2.0-macos-arm64/vulkan-layer all test
+make -C depthpipe-0.2.1-macos-arm64/vulkan-layer all test
 ```
 
 Vulkan layer environment variables include `DEPTHPIPE_VK_ENABLE=1`, `DEPTHPIPE_VK_DISABLE=1`, `DEPTHPIPE_BYPASS=1`, `DEPTHPIPE_NEAR_PLANE`, `DEPTHPIPE_FAR_PLANE`, `DEPTHPIPE_DISPARITY_PX`, `DEPTHPIPE_CONVERGENCE_PX`, `DEPTHPIPE_REVERSED_Z`, `DEPTHPIPE_DEPTH_INVERT`. Today they only change the layer's bookkeeping (bypass state and recorded parameters), never an image.
@@ -81,7 +81,7 @@ npx skills add raydeoliveira/depthpipe
 
 ```bash
 $ depthpipe --version
-depthpipe 0.2.0 (commercial, arm64)
+depthpipe 0.2.1 (commercial, arm64)
 
 $ depthpipe probe --json
 {"data":{"capture_backend":"ScreenCaptureKit","coreml_available":true,"gpu_available":true,"gpu_backend":"Metal","gpu_name":"Apple M4 Max","metal_available":true,"mv_hevc_decode_supported":true,"mv_hevc_encode_supported":true,"screen_capture_permitted":true},"error":null,"ok":true,"schema_version":1}
