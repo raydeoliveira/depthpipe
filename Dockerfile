@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim
-ARG DEPTHPIPE_VERSION=0.2.2
-ARG DEPTHPIPE_LINUX_SHA256=8b4ab34b58a6a7b5b69a1bb6e8f288f3d0415d562d51cb70703e56057636e3ec
+ARG DEPTHPIPE_VERSION=0.2.3
+ARG DEPTHPIPE_LINUX_SHA256=c8b471f30836f23d07c2a424369edb980f88193acbfe0147a1f08143a5f8d5fc
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl libcurl4 \
     && curl -fsSL "https://github.com/raydeoliveira/depthpipe/releases/download/v${DEPTHPIPE_VERSION}/depthpipe-${DEPTHPIPE_VERSION}-linux-x86_64.tar.gz" -o /tmp/depthpipe.tar.gz \

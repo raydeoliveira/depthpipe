@@ -104,12 +104,12 @@ brew install raydeoliveira/tap/depthpipe
 depthpipe profiles --json
 ```
 
-[Download DepthPipe 0.2.2](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.2) and verify the archive or MCP bundle against `SHA256SUMS.txt`. The macOS executable has an ad hoc signature and has not been notarized by Apple.
+[Download DepthPipe 0.2.3](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.3) and verify the archive or MCP bundle against `SHA256SUMS.txt`. The macOS executable has an ad hoc signature and has not been notarized by Apple.
 
 For Linux or SteamOS Vulkan development, the release archives include the layer scaffold source. Extract the archive and run this command from the directory containing the extracted folder.
 
 ```sh
-make -C depthpipe-0.2.2-macos-arm64/vulkan-layer all test
+make -C depthpipe-0.2.3-macos-arm64/vulkan-layer all test
 ```
 
 Vulkan layer environment variables include `DEPTHPIPE_VK_ENABLE=1`, `DEPTHPIPE_VK_DISABLE=1`, `DEPTHPIPE_BYPASS=1`, `DEPTHPIPE_NEAR_PLANE`, `DEPTHPIPE_FAR_PLANE`, `DEPTHPIPE_DISPARITY_PX`, `DEPTHPIPE_CONVERGENCE_PX`, `DEPTHPIPE_REVERSED_Z`, `DEPTHPIPE_DEPTH_INVERT`. Today they only change the layer's bookkeeping (bypass state and recorded parameters), never an image.
@@ -131,7 +131,7 @@ npx skills add raydeoliveira/depthpipe
 
 ```bash
 $ depthpipe --version
-depthpipe 0.2.2 (commercial, arm64)
+depthpipe 0.2.3 (commercial, arm64)
 
 $ depthpipe probe --json
 {"data":{"capture_backend":"ScreenCaptureKit","coreml_available":true,"gpu_available":true,"gpu_backend":"Metal","gpu_name":"Apple M4 Max","metal_available":true,"mv_hevc_decode_supported":true,"mv_hevc_encode_supported":true,"screen_capture_permitted":true},"error":null,"ok":true,"schema_version":1}
