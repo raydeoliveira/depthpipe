@@ -30,7 +30,7 @@ Each eye gets 320 × 192 pixels. Add `--out-layout tab` to stack the views verti
 depthpipe render --fixture depth-map --out-layout dubois-anaglyph --output preview.png
 ```
 
-Open `preview.png` in an image viewer. The 320 × 192 image combines both views for red/cyan glasses. This render needs no license, depth model or screen recording. To save the full side-by-side PNG shown above on an Apple Silicon Mac, get [DepthPipe Pro ($29 once)](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm). [Activate a key](#pro-licensing).
+Open `preview.png` in an image viewer. The 320 × 192 image combines both views for red/cyan glasses. This render needs no license, depth model or screen recording. To save the full side-by-side PNG shown above on an Apple Silicon Mac, get [DepthPipe Pro ($29 once)](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm?utm_source=github&utm_medium=listing&utm_campaign=depthpipe&utm_content=readme&utm_term=en). [Activate a key](#pro-licensing).
 
 ### Check both eyes in a spatial video
 
@@ -182,7 +182,7 @@ Run `depthpipe --help` for human usage (`--help --json` wraps it in a JSON envel
 
 ## Pro Licensing
 
-If you need all four tools, the [$49 Spatial bundle](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74) includes EdidSmith, xrctl, DepthPipe and GlassWeave. The four individual keys cost $106. StereoWeave is sold separately.
+If you need all four tools, the [$49 Spatial bundle](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74?utm_source=github&utm_medium=listing&utm_campaign=spatial-bundle&utm_content=readme&utm_term=en) includes EdidSmith, xrctl, DepthPipe and GlassWeave. The four individual keys cost $106. StereoWeave is sold separately.
 
 Have a key? Use the [current GitHub release](https://github.com/raydeoliveira/depthpipe/releases/latest) and supply the key privately through `DEPTHPIPE_LICENSE_KEY`. Keep it out of prompts and shared configuration files.
 
