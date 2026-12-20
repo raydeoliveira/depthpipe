@@ -2,6 +2,12 @@
 
 All notable changes to DepthPipe are documented in this file.
 
+## [0.2.2] - 2026-12-20
+
+- Preview a stereo pair offline with `depthpipe render --fixture depth-map --dry-run` or inspect both views in a short MV-HEVC clip with `depthpipe inspect --fixture spatial --json`.
+- Dry runs now report a supplied depth map as `input-depth` and distinguish a planned render from a written file.
+- The sample guide covers output size, red/cyan glasses and spatial video in English, Spanish, Brazilian Portuguese, Simplified Chinese and Arabic.
+
 ## [0.2.1] - 2026-12-13
 
 ### Cross-platform Linux support & MCP discovery

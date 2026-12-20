@@ -2,35 +2,85 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#depthpipe](https://www.raymonddeoliveira.com/software#depthpipe) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/depthpipe/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/depthpipe) · **Official MCP Registry:** [io.github.raydeoliveira/depthpipe](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fdepthpipe/versions/latest) · **Free Core:** `brew install raydeoliveira/tap/depthpipe` · **Skill:** `npx skills add raydeoliveira/depthpipe`
 
-2D-to-3D stereo depth pipeline for Apple Silicon macOS (14+) and Linux `x86_64` (`probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC natively cross-OS; Metal DIBR rendering, VideoToolbox MV-HEVC conversion, and ScreenCaptureKit capture on macOS Apple Silicon), as one CLI and stdio MCP server (`959,728` bytes / ~`937 KB` stripped macOS `arm64` binary; Linux `x86_64` static-stdlib binary `59,559,672` bytes / `22.9 MB` `.tar.gz`, zero external Swift dependencies). The repository also carries an experimental SteamOS Vulkan layer scaffold that does not render anything yet.
+Turn a color image and a depth map into a stereo pair on an Apple Silicon Mac. DepthPipe can also inspect MV-HEVC spatial video and calculate stereo frame sizes on macOS and Linux.
 
-## Preview a depth map to stereo render
+## Try a depth map offline
 
-![A rendered left-right stereo image showing colored shapes shifted between the two views](docs/depth-map-example/stereo.png)
+![Two views of the same colored shapes. The foreground shapes shift farther between views.](docs/depth-map-example/stereo.png)
 
-DepthPipe rendered these two 320 × 192 views from one [color image](docs/depth-map-example/color.png) and its [grayscale depth map](docs/depth-map-example/depth.png). The example gives nearby shapes brighter values in the map, so they shift farther between views. The free preview uses the files you supply and requires no model downloads, screen recording or 3D display.
+Compare the [color image](docs/depth-map-example/color.png) with its [depth map](docs/depth-map-example/depth.png). Brighter shapes are closer in this example. Look at how far they move between the two views above.
+
+DepthPipe 0.2.2 includes the samples. Keep the `docs` folder beside the executable when you extract the archive. If you have 0.2.1, use [the same files with explicit paths](#use-the-samples-with-021).
+
+### Check the output size on macOS or Linux
+
+```sh
+depthpipe render --fixture depth-map --dry-run
+```
+
+```text
+Planned 2d -> full-sbs (640x192, depth=input-depth). No files written.
+```
+
+Each eye gets 320 × 192 pixels. Add `--out-layout tab` to stack the views vertically and compare the resulting 320 × 384 frame. Add `--json` to read the dimensions in a script.
+
+### Make a free red/cyan PNG on Apple Silicon
+
+```sh
+depthpipe render --fixture depth-map --out-layout dubois-anaglyph --output preview.png
+```
+
+Open `preview.png` in an image viewer. The 320 × 192 image combines both views for red/cyan glasses. This render needs no license, depth model or screen recording. Saving the full side-by-side PNG shown above requires [Pro](#pro-licensing).
+
+### Check both eyes in a spatial video
+
+```sh
+depthpipe inspect --fixture spatial --json
+```
+
+The [320 × 240 sample clip](docs/depth-map-example/spatial.mov) reports `"is_mv_hevc":true`, `"has_left_eye":true` and `"has_right_eye":true`. To check your own clip, run `depthpipe inspect movie.mov --json`.
+
+<details>
+<summary>Español · Comprobar el tamaño del par estéreo</summary>
+
+En macOS o Linux, ejecuta `depthpipe render --fixture depth-map --dry-run`. Las dos vistas de 320 × 192 píxeles ocupan 640 × 192 en paralelo. Añade `--out-layout tab` para colocarlas una encima de otra. La prueba no guarda archivos.
+
+</details>
+
+<details>
+<summary>Português do Brasil · Criar uma imagem para óculos vermelho e ciano</summary>
+
+Em um Mac com Apple Silicon, execute `depthpipe render --fixture depth-map --out-layout dubois-anaglyph --output preview.png`. Abra `preview.png` para ver a imagem de 320 × 192 pixels. Essa opção é gratuita. No Linux, use `depthpipe render --fixture depth-map --dry-run` para conferir as dimensões do par estéreo.
+
+</details>
+
+<details>
+<summary>简体中文 · 查看立体图像的尺寸</summary>
+
+在 macOS 或 Linux 上运行 `depthpipe render --fixture depth-map --dry-run`。左右两幅图各为 320 × 192 像素，并排后为 640 × 192。添加 `--out-layout tab` 可查看上下排列时的尺寸。预览不会写入文件。
+
+</details>
+
+<details>
+<summary>العربية · التحقق من وجود صورتين في الفيديو المجسّم</summary>
+
+على نظام macOS أو Linux، شغّل `depthpipe inspect --fixture spatial --json`. في مقطع المثال، تظهر القيمة `true` لكل من `has_left_eye` و`has_right_eye`، أي أن بيانات المقطع تشير إلى وجود صورة لكل عين. لفحص ملفك، استبدل `--fixture spatial` بمسار الملف.
+
+</details>
+
+### Use the samples with 0.2.1
+
+With 0.2.1, download the files once and keep them for offline use. If you already have the three files, run the last two commands from their directory.
 
 ```sh
 brew install raydeoliveira/tap/depthpipe
 work_dir=$(mktemp -d)
 cd "$work_dir"
 sample=https://raw.githubusercontent.com/raydeoliveira/depthpipe/main/docs/depth-map-example
-curl --fail --location --silent --show-error --remote-name-all "$sample/color.png" "$sample/depth.png"
-depthpipe render --input color.png --depth depth.png --output stereo.png --out-layout full-sbs --dry-run --json
-```
-
-The release reports `"output_width":640`, `"output_height":192` and `"depth_inferred":false`. The preview writes no `stereo.png`. To write the side-by-side PNG, activate a Pro key and rerun the command without `--dry-run`.
-
-## Inspect an MV-HEVC spatial video
-
-Check that a clip has both stereo views before importing it into another tool. The free command reads the container. Run this in the same sample directory.
-
-```sh
-curl --fail --location --silent --show-error --remote-name-all "$sample/spatial.mov"
+curl --fail --location --silent --show-error --remote-name-all "$sample/color.png" "$sample/depth.png" "$sample/spatial.mov"
+depthpipe render --input color.png --depth depth.png --out-layout full-sbs --dry-run --json
 depthpipe inspect spatial.mov --json
 ```
-
-The 320 × 240 synthetic clip reports `"is_mv_hevc":true`, `"has_left_eye":true` and `"has_right_eye":true`. You can also [download the sample clip](docs/depth-map-example/spatial.mov) and substitute a local file in the command.
 
 ## What It Does and Does Not Do
 
@@ -47,19 +97,19 @@ The 320 × 240 synthetic clip reports `"is_mv_hevc":true`, `"has_left_eye":true`
 
 ## Install and Uninstall
 
-The Homebrew package runs on Apple Silicon with macOS Sonoma (14) or later. List the built-in stereo depth profiles without recording the screen.
+Homebrew supports Apple Silicon with macOS Sonoma (14) or later and x86_64 Linux. The 0.2.2 macOS executable measures 976,224 bytes. List the built-in stereo depth profiles without recording the screen.
 
 ```sh
 brew install raydeoliveira/tap/depthpipe
 depthpipe profiles --json
 ```
 
-The release page provides the macOS arm64 archive, Linux `x86_64` archive, MCP bundle and SHA-256 checksums. [Version 0.2.1 downloads](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.1)
+[Download DepthPipe 0.2.2](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.2) and verify the archive or MCP bundle against `SHA256SUMS.txt`. The macOS executable has an ad hoc signature and has not been notarized by Apple.
 
 For Linux or SteamOS Vulkan development, the release archives include the layer scaffold source. Extract the archive and run this command from the directory containing the extracted folder.
 
 ```sh
-make -C depthpipe-0.2.1-macos-arm64/vulkan-layer all test
+make -C depthpipe-0.2.2-macos-arm64/vulkan-layer all test
 ```
 
 Vulkan layer environment variables include `DEPTHPIPE_VK_ENABLE=1`, `DEPTHPIPE_VK_DISABLE=1`, `DEPTHPIPE_BYPASS=1`, `DEPTHPIPE_NEAR_PLANE`, `DEPTHPIPE_FAR_PLANE`, `DEPTHPIPE_DISPARITY_PX`, `DEPTHPIPE_CONVERGENCE_PX`, `DEPTHPIPE_REVERSED_Z`, `DEPTHPIPE_DEPTH_INVERT`. Today they only change the layer's bookkeeping (bypass state and recorded parameters), never an image.
@@ -81,7 +131,7 @@ npx skills add raydeoliveira/depthpipe
 
 ```bash
 $ depthpipe --version
-depthpipe 0.2.1 (commercial, arm64)
+depthpipe 0.2.2 (commercial, arm64)
 
 $ depthpipe probe --json
 {"data":{"capture_backend":"ScreenCaptureKit","coreml_available":true,"gpu_available":true,"gpu_backend":"Metal","gpu_name":"Apple M4 Max","metal_available":true,"mv_hevc_decode_supported":true,"mv_hevc_encode_supported":true,"screen_capture_permitted":true},"error":null,"ok":true,"schema_version":1}

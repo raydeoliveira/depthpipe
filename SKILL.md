@@ -14,13 +14,24 @@ description: >-
 
 ## Install & Discovery
 
-The v0.2.1 CLI runs natively on Apple Silicon macOS (14+) and Linux `x86_64` (`probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC; Metal DIBR rendering, VideoToolbox MV-HEVC encoding, and live ScreenCaptureKit capture require Apple Silicon macOS). The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
+The v0.2.2 CLI runs natively on Apple Silicon macOS (14+) and Linux `x86_64` (`probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC; Metal DIBR rendering, VideoToolbox MV-HEVC encoding, and live ScreenCaptureKit capture require Apple Silicon macOS). The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
 
 ```bash
 brew install raydeoliveira/tap/depthpipe
 depthpipe --describe --json
 ```
 `--describe` lists every command with its `side_effect` (`read-only`, `reversible-write`, or `privileged` for `capture` and `mcp`), the output layouts that need Pro (`pro_out_layouts`), and its accepted `flags`.
+
+## Try the packaged samples offline
+
+Check `depthpipe --describe` for `--fixture depth-map` under `render` and `--fixture spatial` under `inspect`. If present, run these two read-only CLI commands.
+
+```sh
+depthpipe render --fixture depth-map --dry-run --json
+depthpipe inspect --fixture spatial --json
+```
+
+Expect `data.output_width` of 640 and `data.output_height` of 192. The preview processes zero frames and writes no file. The separate clip reports `data.has_left_eye` and `data.has_right_eye` as true. Use explicit input paths for 0.2.1, your own files and MCP tool calls.
 
 ## Safe Probe, Inspect & Profile Workflow
 1. Probe Apple Silicon Metal GPU, VideoToolbox MV-HEVC, ScreenCaptureKit TCC, and CoreML:
