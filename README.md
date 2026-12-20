@@ -30,7 +30,7 @@ Each eye gets 320 × 192 pixels. Add `--out-layout tab` to stack the views verti
 depthpipe render --fixture depth-map --out-layout dubois-anaglyph --output preview.png
 ```
 
-Open `preview.png` in an image viewer. The 320 × 192 image combines both views for red/cyan glasses. This render needs no license, depth model or screen recording. Saving the full side-by-side PNG shown above requires [Pro](#pro-licensing).
+Open `preview.png` in an image viewer. The 320 × 192 image combines both views for red/cyan glasses. This render needs no license, depth model or screen recording. To save the full side-by-side PNG shown above on an Apple Silicon Mac, get [DepthPipe Pro ($29 once)](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm). [Activate a key](#pro-licensing).
 
 ### Check both eyes in a spatial video
 
@@ -181,6 +181,10 @@ Run `depthpipe --help` for human usage (`--help --json` wraps it in a JSON envel
 `--lens-phase` is reduced modulo 1 before it reaches the GPU, so `16777217.5` and `0.5` weave identically.
 
 ## Pro Licensing
+
+If you need all four tools, the [$49 Spatial bundle](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74) includes EdidSmith, xrctl, DepthPipe and GlassWeave. The four individual keys cost $106. StereoWeave is sold separately.
+
+Have a key? Use the [current GitHub release](https://github.com/raydeoliveira/depthpipe/releases/latest) and supply the key privately through `DEPTHPIPE_LICENSE_KEY`. Keep it out of prompts and shared configuration files.
 
 `depthpipe license activate --key <KEY>` activates one device seat at Polar.sh. With `DEPTHPIPE_LICENSE_KEY` set, the first license check activates a seat the same way, so the device limit applies to both. The answer is stored in `~/.config/depthpipe/license.json` (mode `0600`), signed with a key derived from this Mac's hardware UUID: edited caches, caches copied from another Mac, and caches dated more than 5 minutes in the future are refused. This is tamper evidence, not protection against reverse engineering. depthpipe contacts Polar.sh only for `license` commands and Pro writes (free layouts and `--dry-run` never check), and a check re-validates online only when the last successful validation is more than a day old (4 s timeout, retried at most hourly after no answer). A definitive non-granted answer or an expired licence drops to Free at once; without an answer Pro continues until 14 days after the last successful validation. `license deactivate` releases the seat (Polar answers `204` with an empty body).
 
