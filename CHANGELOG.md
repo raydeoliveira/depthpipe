@@ -2,6 +2,39 @@
 
 All notable changes to DepthPipe are documented in this file.
 
+## [0.3.0] - 2026-12-23
+
+The Linux build stays at 0.2.3. Movie conversion only runs on a Mac.
+
+### DepthPipe Cinema (new Mac app)
+- DepthPipe Cinema opens a 2D movie, estimates the depth in every frame and saves the result in 3D. The depth model, Depth Anything V2 Small (Apache 2.0), ships inside the app and runs offline on the Neural Engine. The ZIP is 47 MB.
+- Red/cyan movies are free. Every Pro layout has a free test: ten seconds from the playhead, saved as an ordinary movie. The `depthpipe` command keeps its rules.
+- macOS prepares the model the first time it runs, which took 16 s on an M4 Max. The app starts this in the background at launch.
+- Quitting during an export asks first and removes the unfinished file. The window can't be closed while a movie is being written.
+- Movies on exFAT and FAT drives open and save. You can also save into a folder that is a link. The command still refuses links.
+- A test clip starts at the playhead even if the recording was cut off and its header gives the wrong length.
+- The activation sheet says that Polar receives this Mac's name.
+
+### Movies (CLI and app)
+- Fixed movies filmed upright or upside down. `convert` wrote them sideways, and 0.2.3 has this fault. Mirrored, cropped and stretched-pixel movies also keep their shape now. A rotated MV-HEVC file is still refused.
+- Fixed the colors of HDR and wide-gamut movies. They are converted to Rec. 709, and saved movies name their colors. 0.2.3 copied the values unchanged, so a 50% HLG gray came out as 128 instead of 98.
+- A movie with an empty audio track no longer stalls the conversion.
+- A movie whose picture changes size partway is refused before the conversion starts. It used to stop in the middle with a technical error.
+- Time that the Mac spends asleep no longer counts as a stalled conversion.
+- `inspect` reads only the header boxes of a file. It also reports `display_width` and `display_height`, the size a player shows.
+
+### Depth and stereo (CLI and app)
+- `convert --model` keeps depth steady between frames and starts afresh at scene cuts. On a still photo with film grain, the median frame-to-frame depth change fell from 3.68 to 1.06 levels out of 255. Live `capture --model` still treats each frame on its own.
+- `convert --model` took 4.3 to 4.7 s for 120 frames at 1920x1080 on an M4 Max, down from 14.8 s. A 30-second clip of 900 frames took 30 to 36 s.
+- `convert --model` accepts the depth model inside the DepthPipe Cinema app. The README shows the path.
+- Frames are averaged down to the model's input size on the GPU instead of skipping pixels, and depth is enlarged smoothly.
+- Stereo views place each pixel at its exact shift instead of the nearest of 17 steps, which removes jagged edges on thin and slanted objects.
+- `--convergence` now moves 2D and RGB-D output by the full amount. It fell short and tore object edges before.
+
+## [0.2.3] - 2026-12-20
+
+- The command checks that your Polar key belongs to DepthPipe before it asks for a device seat. The free commands still work without a key.
+
 ## [0.2.2] - 2026-12-20
 
 - Preview a stereo pair offline with `depthpipe render --fixture depth-map --dry-run` or inspect both views in a short MV-HEVC clip with `depthpipe inspect --fixture spatial --json`.

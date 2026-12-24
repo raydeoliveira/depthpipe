@@ -2,7 +2,52 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#depthpipe](https://www.raymonddeoliveira.com/software#depthpipe) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/depthpipe/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/depthpipe) · **Official MCP Registry:** [io.github.raydeoliveira/depthpipe](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fdepthpipe/versions/latest) · **Free Core:** `brew install raydeoliveira/tap/depthpipe` · **Skill:** `npx skills add raydeoliveira/depthpipe`
 
-Turn a color image and a depth map into a stereo pair on an Apple Silicon Mac. DepthPipe can also inspect MV-HEVC spatial video and calculate stereo frame sizes on macOS and Linux.
+Turn 2D movies into 3D on an Apple Silicon Mac, without uploading them. [DepthPipe Cinema](#depthpipe-cinema-mac-app) is the app for that. The `depthpipe` command [converts movies too](#convert-a-movie-with-the-command), and it turns an image and its depth map into a stereo pair. It also inspects MV-HEVC spatial video and calculates stereo frame sizes on macOS and Linux.
+
+## DepthPipe Cinema (Mac app)
+
+![A photo of a tea room next to its estimated depth map and the red/cyan 3D result](docs/cinema/photo-depth-red-cyan.webp)
+
+DepthPipe Cinema opens an ordinary movie (MOV, MP4 or M4V), estimates the depth in every frame and shows the result in 3D before you export it. The depth model is inside the app, so your movie never leaves the Mac.
+
+| Export | Where it's used | Price |
+|---|---|---|
+| Red/cyan | Any screen, with red/cyan glasses | Free |
+| Side by side | 3D TVs and display glasses with a 3D mode | Pro |
+| Top and bottom | 3D TVs and projectors that accept it | Pro |
+| Spatial video (MV-HEVC) | Apple Vision Pro | Pro |
+
+Test any Pro layout for free with ten seconds of your own movie, and play it on your TV, glasses or headset. [DepthPipe Pro costs $29 once](https://buy.polar.sh/polar_cl_pM3CJwYQ9ilUfvBxDVLf0iMGnTBJltLssCFFj1YSozm?utm_source=github&utm_medium=listing&utm_campaign=depthpipe&utm_content=readme&utm_term=en) and converts whole movies. You enter the key in the app.
+
+[Download DepthPipe Cinema 0.3.0](https://github.com/raydeoliveira/depthpipe/releases/download/v0.3.0/DepthPipe-Cinema-0.3.0-macos-arm64.zip) (47.3 MB). It needs an Apple Silicon Mac with macOS 14 or later. The interface comes in English, Spanish, Brazilian Portuguese, French, Japanese, Simplified Chinese and Arabic.
+
+Upright phone videos stay upright, and HDR movies are saved in standard colors. On an M4 Max, a 30-second 1080p clip took 30 to 36 seconds to convert. The first launch took another 16 seconds while macOS prepared the depth model.
+
+Depth is an estimate, so some scenes will look better than others. A slider sets how strong the effect is. We've checked the saved files on a Mac, not on glasses, a 3D TV or a Vision Pro.
+
+Homebrew users can run `brew install --cask raydeoliveira/tap/depthpipe-cinema` instead.
+
+macOS blocks the first launch because the app is not notarized by Apple. If you downloaded the ZIP, check it before you extract it. The result should be `073387068bbc7c1b1cb7baa722441c7ffa8c17114fc3d88d4e8717a6fb530a05`.
+
+```sh
+shasum -a 256 DepthPipe-Cinema-0.3.0-macos-arm64.zip
+```
+
+Open the app once, then choose **Open Anyway** under **System Settings → Privacy & Security**.
+
+## Convert a movie with the command
+
+This makes a free red/cyan movie. It uses the depth model inside DepthPipe Cinema, so install the app first.
+
+```sh
+depthpipe convert --input movie.mp4 --in-layout 2d --out-layout dubois-anaglyph \
+  --model "/Applications/DepthPipe Cinema.app/Contents/Resources/DepthAnythingV2SmallF16.mlmodelc" \
+  --output movie-red-cyan.mov
+```
+
+Pass `--disparity` to set how far near and far parts move apart, in pixels. Another Core ML depth model works too. Without `--model`, depth is only simulated.
+
+If you convert movies with version 0.2.3, please update. It turns upright movies sideways and copies HDR colors without converting them.
 
 ## Try a depth map offline
 
@@ -10,7 +55,7 @@ Turn a color image and a depth map into a stereo pair on an Apple Silicon Mac. D
 
 Compare the [color image](docs/depth-map-example/color.png) with its [depth map](docs/depth-map-example/depth.png). Brighter shapes are closer in this example. Look at how far they move between the two views above.
 
-DepthPipe 0.2.2 includes the samples. Keep the `docs` folder beside the executable when you extract the archive. If you have 0.2.1, use [the same files with explicit paths](#use-the-samples-with-021).
+DepthPipe 0.2.2 and newer include the samples. Keep the `docs` folder beside the executable when you extract the archive. If you have 0.2.1, use [the same files with explicit paths](#use-the-samples-with-021).
 
 ### Check the output size on macOS or Linux
 
@@ -89,27 +134,27 @@ depthpipe inspect spatial.mov --json
 | Hardware & media probing (`probe`, `inspect`) | Supported | Reports Metal GPU, VideoToolbox MV-HEVC encode/decode, ScreenCaptureKit TCC, and CoreML status; parses ISO BMFF `hvcC`, `lhvC`, and `vexu` boxes |
 | Game Depth Profile catalog (`profile`, `profiles`) | Supported | 13 deterministic profiles (`near_plane`, `far_plane`, `disparity_px`, `convergence_px`, `depth_invert`, `reversed_z`) keyed by Steam AppID or bundle ID |
 | Metal DIBR & stereo weaving (`render`) | Supported | Runtime-compiled MSL compute kernels (`rgbd_dibr_synthesize`, `split_packed_stereo`, `shift_stereo_convergence`, `weave_stereo_pair`) across 8 PNG output layouts (`full-sbs`, `half-sbs`, `tab`, `row-interlaced`, `col-interlaced`, `checkerboard`, `lenticular`, `dubois-anaglyph`). Outputs must end in `.png`. Half-SBS and TAB inputs are split without sampling across the seam between the eyes |
-| Bidirectional MV-HEVC video (`convert`) | Supported | Audio-preserving VideoToolbox MV-HEVC `.mov` <-> Full-SBS/Half-SBS/TAB/interlaced/anaglyph video. `.mov` is written as QuickTime and `.mp4` as MPEG-4; MV-HEVC output needs `.mov` |
+| Bidirectional MV-HEVC video (`convert`) | Supported | Audio-preserving VideoToolbox MV-HEVC `.mov` <-> Full-SBS/Half-SBS/TAB/interlaced/anaglyph video. `.mov` is written as QuickTime and `.mp4` as MPEG-4; MV-HEVC output needs `.mov`. Upright movies keep their shape and HDR colors are converted to Rec. 709. A rotated MV-HEVC file or a movie that changes size partway is refused |
 | Live capture & sim fixtures (`capture`) | Supported (live path not covered by automated tests) | `ScreenCaptureKit` 32BGRA capture (exit `4` when Screen Recording is denied) or `--sim --fixture` (`gradient-shapes`, `checker-fg`, `portrait-card`, `desktop-sim`, `desktop-pillar`). Frames go to the video encoder as they arrive: peak RSS of the release binary is `36.6` / `37.6` / `39.3` MiB for 30 / 300 / 1000 sim frames to `.mov` (0.1.0: `44.0` / `127.1` / `341.6` MiB). A `.png` output takes exactly one frame. One capture is limited to 36,000 frames and 600,000 ms |
 | MV-HEVC stereo metadata | Fixed values only | MV-HEVC output carries `vexu` > `eyes` (`stri` = left and right views, `hero` = left) and `vexu` > `cams` > `blin` = `63500` (micrometres), plus `hfov` = `65000` (thousandths of a degree) beside `vexu`. These are constants, not measured from the source. depthpipe writes no `proj`/`prji` (projection) and no `cmfc`/`dadj` (disparity adjustment) boxes. Whether visionOS or Photos treat the output as Spatial Video has not been tested |
 | SteamOS Vulkan layer (`vulkan-layer/`) | Experimental scaffold; renders nothing | Tracks depth images, views and framebuffers, adds `VK_IMAGE_USAGE_SAMPLED_BIT` to depth images, and counts presents (`eligible_present_count`, `bypassed_present_count`). It creates no shader module, pipeline or dispatch, and forwards every present unchanged. `shaders/dibr_zbuf.comp` and the CPU reference `src/dibr_cpu_ref.cpp` exist but the layer never uses them; the Makefile does not compile the shader. Tested on macOS with `clang++ -std=c++20` ASan+UBSan unit tests against minimal Khronos ABI types, never loaded into a real Vulkan loader |
-| Neural weights & FFmpeg | Not bundled | Omit `--model` for built-in Metal synthetic depth, or supply `--model <path.mlpackage>` for CoreML inference; zero bundled FFmpeg binaries |
+| Neural weights & FFmpeg | Not in the command | `--model <path>` takes a Core ML depth model, such as the one [inside DepthPipe Cinema](#convert-a-movie-with-the-command). Without it, depth is simulated from the picture. No FFmpeg is included |
 
 ## Install and Uninstall
 
-Homebrew supports Apple Silicon with macOS Sonoma (14) or later and x86_64 Linux. The 0.2.2 macOS executable measures 976,224 bytes. List the built-in stereo depth profiles without recording the screen.
+Homebrew installs 0.3.0 on Apple Silicon with macOS Sonoma (14) or later, and 0.2.3 on x86_64 Linux. The Mac executable measures 1,020,864 bytes. List the built-in stereo depth profiles without recording the screen.
 
 ```sh
 brew install raydeoliveira/tap/depthpipe
 depthpipe profiles --json
 ```
 
-[Download DepthPipe 0.2.3](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.3) and verify the archive or MCP bundle against `SHA256SUMS.txt`. The macOS executable has an ad hoc signature and has not been notarized by Apple.
+You can also download [0.3.0 for Mac](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.3.0) or [0.2.3 for Linux](https://github.com/raydeoliveira/depthpipe/releases/tag/v0.2.3) and verify the archive or MCP bundle against `SHA256SUMS.txt`. Linux stays at 0.2.3 for now, because movie conversion only runs on a Mac. The macOS executable has an ad hoc signature and has not been notarized by Apple.
 
 For Linux or SteamOS Vulkan development, the release archives include the layer scaffold source. Extract the archive and run this command from the directory containing the extracted folder.
 
 ```sh
-make -C depthpipe-0.2.3-macos-arm64/vulkan-layer all test
+make -C depthpipe-0.3.0-macos-arm64/vulkan-layer all test
 ```
 
 Vulkan layer environment variables include `DEPTHPIPE_VK_ENABLE=1`, `DEPTHPIPE_VK_DISABLE=1`, `DEPTHPIPE_BYPASS=1`, `DEPTHPIPE_NEAR_PLANE`, `DEPTHPIPE_FAR_PLANE`, `DEPTHPIPE_DISPARITY_PX`, `DEPTHPIPE_CONVERGENCE_PX`, `DEPTHPIPE_REVERSED_Z`, `DEPTHPIPE_DEPTH_INVERT`. Today they only change the layer's bookkeeping (bypass state and recorded parameters), never an image.
@@ -131,7 +176,7 @@ npx skills add raydeoliveira/depthpipe
 
 ```bash
 $ depthpipe --version
-depthpipe 0.2.3 (commercial, arm64)
+depthpipe 0.3.0 (commercial, arm64)
 
 $ depthpipe probe --json
 {"data":{"capture_backend":"ScreenCaptureKit","coreml_available":true,"gpu_available":true,"gpu_backend":"Metal","gpu_name":"Apple M4 Max","metal_available":true,"mv_hevc_decode_supported":true,"mv_hevc_encode_supported":true,"screen_capture_permitted":true},"error":null,"ok":true,"schema_version":1}
@@ -173,7 +218,7 @@ $ edidsmith edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane --j
 - `2`: Invalid usage: NaN/Inf or odd dimensions, outputs beyond 16,384 px, an extension that does not match the container, a multi-frame capture to `.png`, more than 36,000 frames or 600,000 ms, `--target window` without `--window-id`, `--lens-pitch` below 1 subpixel, odd-width Half-SBS input, a refused overwrite, `BANDWIDTH_EXCEEDED`, or upstream `--from-json` `ok: false`
 - `3`: Metal GPU or capture source unavailable
 - `4`: Screen Recording TCC permission denied, or the output directory is not writable
-- `5`: Pro license required or invalid (`depthpipe license activate --key <KEY>`; never emitted under `-DOSS_EDITION`)
+- `5`: Pro license required or invalid (`depthpipe license activate --key <KEY>`)
 - `130`: Interrupted by `SIGINT`, `SIGTERM` or `SIGHUP`; temporary outputs were removed
 
 Run `depthpipe --help` for human usage (`--help --json` wraps it in a JSON envelope). `depthpipe --describe` (with or without `--json`) prints the capability manifest: each command's `side_effect` (`read-only`, `reversible-write`, or `privileged` for `capture` and `mcp`, which can record the screen), `pro_out_layouts`, and accepted `flags`. `depthpipe mcp` serves stdio JSON-RPC 2.0 (`2024-11-05`) tools `probe_pipeline`, `lookup_depth_profile`, `inspect_media`, `render_stereo`, `convert_media` and `capture_frames`; it answers batch arrays with one array, and sends nothing for notifications or client responses. Write tools default to `dry_run: true` and `overwrite: false`; `capture_frames` accepts `max_frames` from 1 to 36,000.
@@ -190,6 +235,6 @@ Have a key? Use the [current GitHub release](https://github.com/raydeoliveira/de
 
 ## License and Support
 
-- License: Commercial Free Core + Polar.sh Pro `DP3D`, or MIT-ready open-source build with `-DOSS_EDITION`. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests and skill files.
+- License: Commercial Free Core + Polar.sh Pro `DP3D`. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests and skill files.
 - Security policy: [SECURITY.md](SECURITY.md)
 - Agent skill & MCP manifest: [SKILL.md](SKILL.md), [server.json](server.json)

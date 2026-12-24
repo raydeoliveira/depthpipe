@@ -14,7 +14,7 @@ description: >-
 
 ## Install & Discovery
 
-The v0.2.3 CLI runs natively on Apple Silicon macOS (14+) and Linux `x86_64` (`probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC; Metal DIBR rendering, VideoToolbox MV-HEVC encoding, and live ScreenCaptureKit capture require Apple Silicon macOS). The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
+The CLI runs natively on Apple Silicon macOS 14+ (0.3.0) and Linux `x86_64` (0.2.3 with `probe`, `profile`, ISO BMFF `inspect`, `license`, and `mcp` JSON-RPC; Metal DIBR rendering, VideoToolbox MV-HEVC encoding, and live ScreenCaptureKit capture require Apple Silicon macOS). The release archive also contains the source of the experimental Vulkan layer scaffold for Linux and SteamOS, which renders nothing yet.
 
 ```bash
 brew install raydeoliveira/tap/depthpipe
@@ -53,6 +53,12 @@ Expect `data.output_width` of 640 and `data.output_height` of 192. The preview p
 - Preview with `--dry-run` before writing files. A dry run applies the same checks as the real run (dimensions, the 16,384 px Metal bound, extensions, frame limits):
   ```bash
   depthpipe render --input frame.png --output frame_sbs.png --out-layout full-sbs --dry-run --json
+  ```
+- Convert a 2D movie to a free red/cyan movie. Pass a Core ML depth model with `--model`, or depth is only simulated. If the user has DepthPipe Cinema installed, its model works. Red/cyan needs no license, other layouts exit `5` without Pro:
+  ```bash
+  depthpipe convert --input movie.mp4 --in-layout 2d --out-layout dubois-anaglyph \
+    --model "/Applications/DepthPipe Cinema.app/Contents/Resources/DepthAnythingV2SmallF16.mlmodelc" \
+    --output movie-red-cyan.mov --json
   ```
 - Convert bidirectional MV-HEVC <-> Full-SBS (`.mov` is written as QuickTime, `.mp4` as MPEG-4; MV-HEVC output needs `.mov`):
   ```bash

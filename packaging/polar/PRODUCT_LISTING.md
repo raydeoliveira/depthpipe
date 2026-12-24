@@ -10,7 +10,7 @@
 
 ## Price & Billing Model
 - **$29 USD** — One-time purchase (Perpetual License, v0.x updates included, up to 3 devices).
-- **Free Core Tier** included in the `961,568`-byte (`939 KB`) native Apple Silicon binary: `probe`, `inspect`, `profile`/`profiles`, `--dry-run`, `--out-layout dubois-anaglyph` for `render`, `convert`, and `capture`, and the read-only MCP tools. Open-source builds compiled with `OSS_EDITION=1` unlock all features offline.
+- **Free Core Tier** included in the `961,568`-byte (`939 KB`) native Apple Silicon binary: `probe`, `inspect`, `profile`/`profiles`, `--dry-run`, `--out-layout dubois-anaglyph` for `render`, `convert`, and `capture`, and the read-only MCP tools.
 
 ## Tagline
 Synthesize Full-SBS, lenticular, and MV-HEVC stereo video on Apple Silicon Metal and VideoToolbox from 2D, RGB-D, or stereo sources, live screen capture, or simulation fixtures.
@@ -31,5 +31,5 @@ Converting 2D/RGB-D content, stereo pairs, and MV-HEVC stereo video for 3D monit
 - **macOS Binary**: Requires macOS 14.0+ on Apple Silicon (`arm64`) with a Metal GPU; VideoToolbox MV-HEVC encode/decode depends on the Mac's capabilities. The live ScreenCaptureKit path is not covered by automated tests.
 - **MV-HEVC Metadata**: Output carries fixed stereo metadata (`stri`, `hero` = left, `blin` = 63,500 µm, `hfov` = 65,000 thousandths of a degree) and no `proj`/`prji` or `cmfc`/`dadj` boxes. Playback as Spatial Video on Apple Vision Pro or in Photos has not been tested.
 - **Vulkan Layer**: The source tree carries an experimental Linux/SteamOS Vulkan layer scaffold that counts presents and renders nothing. It is not part of the Pro offer.
-- **Depth Models & Media**: No large CoreML weights or FFmpeg binaries are bundled. Pass `--model <path.mlpackage>` for CoreML inference, or omit `--model` to use the built-in Metal synthetic depth estimator.
+- **Depth Models & Media**: The DepthPipe Cinema app includes a depth model. The command does not, and no FFmpeg binaries are bundled. Pass `--model <path.mlpackage>` for CoreML inference, or omit `--model` to use the built-in Metal synthetic depth estimator.
 - **Activation & Privacy**: Activates one device seat via Polar.sh (`depthpipe license activate --key <KEY>`) and caches the answer in a device-signed file with `0600` permissions. depthpipe contacts Polar.sh only for `license` commands, and for Pro writes when the last validation is more than a day old or `DEPTHPIPE_LICENSE_KEY` still has to be activated (4 s timeout); free commands and `--dry-run` never connect. Offline grace is 14 days.
