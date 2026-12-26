@@ -20,3 +20,10 @@ copyright holder, redistribution, resale, or license bypass is prohibited.
 THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED. THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY DAMAGES ARISING FROM
 USE OF THIS SOFTWARE.
+
+4. DEPTHPIPE CINEMA
+This clarification also applies to previously downloaded official Cinema
+builds. End users may export red/cyan anaglyph movies of any length
+without a key. Where offered, the built-in test may export up to ten
+seconds in a Pro format without a key. Full exports in those formats
+require DepthPipe Pro. All other terms remain unchanged.
