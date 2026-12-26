@@ -6,6 +6,8 @@ Turn 2D movies into 3D on an Apple Silicon Mac, without uploading them. [DepthPi
 
 ## DepthPipe Cinema (Mac app)
 
+[Compare the original clip and its 3D conversion](https://raydeoliveira.github.io/scoop-hardware/apps/). Both run for five seconds. The converted MOV uses red/cyan glasses.
+
 ![A photo of a tea room next to its estimated depth map and the red/cyan 3D result](docs/cinema/photo-depth-red-cyan.webp)
 
 DepthPipe Cinema opens an ordinary movie (MOV, MP4 or M4V), estimates the depth in every frame and shows the result in 3D before you export it. The depth model is inside the app, so your movie never leaves the Mac.
